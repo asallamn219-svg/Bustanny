@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌳 بستان الحياة | أرشيف + مراجعة + مقروءاتي بملء الشاشة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg: #fdf8ed; --text: #1e2a2e; --card: #fffbf2; --border: #2b7a4b; --btn: #2c6e4f;
+            --gold: #d4a017; --highlight: #f0e6d3; --content-font-size: 18px;
+            --font-family: 'Noto Naskh Arabic', 'Amiri', 'Tajawal', serif;
+        }
+        body.dark {
+            --bg: #1a2327; --text: #e6e6e6; --card: #263238; --border: #4caf7a; --btn: #3e8e61;
+            --highlight: #2a3338;
+        }
+        body {
+            font-family: var(--font-family);
+            background: var(--bg); color: var(--text); line-height: 1.7;
+            padding-bottom: 2rem; transition: 0.3s; min-height: 100vh; overflow-x: hidden;
+        }
+        .theme-toggle {
+            position: fixed; top: 20px; left: 20px; z-index: 500;
+            background: rgba(0,0,0,0.3); border: none; color: white;
+            border-radius: 40px; padding: 8px 16px; cursor: pointer;
+            backdrop-filter: blur(6px); font-size: 0.9rem;
+            display: flex; align-items: center; gap: 8px;
+        }
+
+        /* ========= رأس الصفحة الجديد ========= */
+        .hero {
+            background: #e8f5e9; /* أخضر فاتح قوي */
+            color: #1e2a2e;
+            text-align: center;
+            padding: 2rem 1rem 1.8rem;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            border-bottom: 5px solid var(--gold);
+            transition: background 0.3s;
+        }
+        body.dark .hero {
+            background: #1b3a2a; /* أخضر داكن في الليلي */
+            color: #e6e6e6;
+        }
+        .hero .logo-img {
+            height: 140px;
+            display: block;
+            margin: 0 auto;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.15));
+            mix-blend-mode: multiply; /* يزيل الخلفية البيضاء نهائياً */
+            background: transparent;
+        }
+        body.dark .hero .logo-img {
+            mix-blend-mode: normal; /* في الداكن نتركه طبيعياً */
+            filter: drop-shadow(0 4px 12px rgba(255,255,255,0.1));
+        }
+        .fallback-title {
+            font-family: var(--font-family);
+            font-size: 3rem;
+            font-weight: 700;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.1);
+            display: none;
+            margin: 0;
+            color: inherit;
+        }
+        .blink-text {
+            font-size: 1.4rem;
+            margin-top: 8px;
+            animation: blinkAnim 2.5s infinite;
+            color: var(--border);
+        }
+        body.dark .blink-text {
+            color: var(--gold);
+        }
+        @keyframes blinkAnim { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+
+        /* ... باقي الأنماط كما هي تماماً ... */
+        .carousel-wrapper { position: relative; display: flex; align-items: center; margin: 1rem 0.5rem; }
+        .fruit-carousel-container {
+            overflow-x: auto; overflow-y: hidden; scroll-behavior: smooth; width: 100%;
+            border-radius: 60px; padding: 1rem 0; scrollbar-width: none;
+            mask-image: linear-gradient(to left, transparent, black 3%, black 97%, transparent);
+            -webkit-mask-image: linear-gradient(to left, transparent, black 3%, black 97%, transparent);
+        }
+        .fruit-carousel-container::-webkit-scrollbar { display: none; }
+        .fruit-carousel { display: flex; gap: 2rem; width: max-content; padding: 0 2rem; }
+        .fruit-item {
+            flex-shrink: 0; display: flex; flex-direction: column; align-items: center; cursor: pointer;
+            transition: transform 0.2s; filter: drop-shadow(0 10px 12px rgba(0,0,0,0.1));
+        }
+        .fruit-item:hover { transform: translateY(-8px); }
+        .fruit-icon {
+            width: 120px; height: 120px; border-radius: 50% 45% 50% 45%;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            background: radial-gradient(circle at 30% 30%, #fff9e0, #e6c370);
+            box-shadow: 0 12px 0 rgba(0,0,0,0.1), 0 12px 20px rgba(0,0,0,0.2);
+            border: 3px solid rgba(255,255,240,0.8); color: #1e3a2f; font-weight: bold;
+            padding: 8px 5px; text-align: center;
+        }
+        .fruit-icon i { font-size: 36px; margin-bottom: 5px; }
+        .fruit-name { font-size: 16px; background: rgba(255,255,240,0.6); padding: 2px 10px; border-radius: 40px; }
+        .fruit-count { margin-top: 5px; background: var(--btn); color: white; border-radius: 30px; padding: 2px 12px; font-size: 0.9rem; }
+        .fruit-soul { background: radial-gradient(circle at 30% 30%, #e6f0da, #8fc27e); }
+        .fruit-mind { background: radial-gradient(circle at 30% 30%, #d4e6ff, #7aa5d9); }
+        .fruit-body { background: radial-gradient(circle at 30% 30%, #ffe0c0, #d99e6a); }
+        .fruit-wealth { background: radial-gradient(circle at 30% 30%, #ffd6d6, #d97a7a); }
+        .fruit-skills { background: radial-gradient(circle at 30% 30%, #fff3bf, #e0b354); }
+
+        .carousel-control {
+            background: var(--btn); color: white; border: none; width: 48px; height: 48px;
+            border-radius: 50%; font-size: 24px; cursor: pointer; display: flex; align-items: center;
+            justify-content: center; box-shadow: 0 5px 15px rgba(0,0,0,0.2); transition: 0.2s;
+            z-index: 10; flex-shrink: 0;
+        }
+        .carousel-control:hover { background: var(--border); transform: scale(1.1); }
+
+        .fullscreen-panel {
+            display: none; position: fixed; inset: 2%; z-index: 2200;
+            background: var(--card); border-radius: 40px; border: 1px solid var(--border);
+            box-shadow: 0 20px 30px rgba(0,0,0,0.1); padding: 1.8rem;
+            overflow-y: auto; flex-direction: column;
+        }
+        .fullscreen-panel.active { display: flex; }
+        .fullscreen-panel .panel-header {
+            display: flex; align-items: center; gap: 15px; margin-bottom: 1.8rem;
+            border-bottom: 2px dashed var(--border); padding-bottom: 1rem;
+        }
+        .fullscreen-panel .panel-header h2 { font-size: 2rem; color: var(--border); }
+        .close-panel-btn {
+            margin-right: auto; background: none; border: none; font-size: 2rem;
+            cursor: pointer; color: var(--text);
+        }
+        .archive-list, .daily-list {
+            overflow-y: auto; margin-top: 15px; border-radius: 28px; padding: 5px;
+            max-height: calc(100vh - 200px);
+        }
+        .archive-item, .daily-item {
+            padding: 14px 18px; border-bottom: 1px solid rgba(128,128,128,0.15);
+            cursor: pointer; display: flex; align-items: center; gap: 15px;
+            border-radius: 40px; transition: background 0.2s;
+        }
+        .archive-item:hover, .daily-item:hover { background: rgba(128,128,128,0.08); }
+        .item-badge { background: var(--btn); color: white; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+
+        .controls-wrapper { display: flex; justify-content: center; margin: 2rem 0.5rem 1rem; }
+        .controls-bar {
+            display: flex; flex-wrap: wrap; align-items: stretch; justify-content: center;
+            gap: 1.5rem; padding: 1.2rem 2rem;
+            background: rgba(255, 255, 255, 0.3); backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px); border-radius: 80px;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease; max-width: 95vw;
+        }
+        body.dark .controls-bar {
+            background: rgba(30, 30, 40, 0.5);
+            border-color: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+        .controls-group { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+        .controls-group-label {
+            font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
+            letter-spacing: 0.5px; color: var(--text); opacity: 0.6; margin-bottom: 2px;
+        }
+        .controls-buttons { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
+
+        .btn {
+            padding: 10px 20px; border-radius: 60px; font-weight: 600;
+            cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08); transition: all 0.25s ease;
+            font-family: var(--font-family); font-size: 0.9rem;
+            white-space: nowrap; border: none; color: white;
+            text-decoration: none; line-height: 1.2;
+        }
+        .btn i { font-size: 1.1rem; }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.15); }
+        .btn:active { transform: translateY(0); box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+
+        .btn-browse { background: #2c6e4f; } .btn-browse:hover { background: #236b4a; }
+        .btn-review { background: #b38b40; } .btn-review:hover { background: #9a7635; }
+        .btn-viewed { background: #8a6d3b; } .btn-viewed:hover { background: #755c32; }
+        .btn-export { background: #4a6d8c; } .btn-export:hover { background: #3d5b75; }
+        .btn-import { background: #5d8a7c; } .btn-import:hover { background: #4d7367; }
+        .btn-delete { background: #c0392b; opacity: 0.85; } .btn-delete:hover { background: #a93226; opacity: 1; }
+        .btn.delete { background: #dc3545; }
+        .btn.video-btn { background: #b7478a; }
+        .btn.viewed { background: #8a6d3b; }
+
+        .daily-panel { background: var(--card); margin: 1rem 1.5rem; border-radius: 40px; padding: 1.8rem; display: none; border: 1px solid var(--border); }
+        .daily-item { background: var(--bg); padding: 14px 18px; border-radius: 30px; margin-bottom: 10px; cursor: pointer; }
+        .toast { position: fixed; bottom: 25px; left: 25px; background: #1f3b2c; color: #f9f3d9; padding: 12px 24px; border-radius: 60px; z-index: 3000; }
+        .loading-overlay { position: fixed; inset:0; background: rgba(0,0,0,0.6); z-index: 2500; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.5rem; }
+        .modal-overlay { position: fixed; inset:0; background: rgba(0,0,0,0.7); z-index: 2000; display: flex; align-items: center; justify-content: center; }
+        .modal-content { background: var(--card); color: var(--text); width: 90%; max-width: 600px; max-height: 90vh; border-radius: 40px; padding: 2rem; overflow-y: auto; }
+        footer { text-align: center; padding: 2rem; background: #1f2a2e; color: #ccc; margin-top: 2rem; }
+
+        .fullscreen-fruit {
+            background: var(--card); color: var(--text); width: 95%; max-width: 1000px;
+            height: 98vh; border-radius: 48px; overflow: hidden; display: flex;
+            flex-direction: column; box-shadow: 0 30px 50px rgba(0,0,0,0.5); margin: 1vh auto;
+        }
+        .fullscreen-header {
+            padding: 0.6rem 1.5rem; border-bottom: 2px solid var(--border);
+            background: linear-gradient(180deg, rgba(43,122,75,0.1), transparent); flex-shrink: 0;
+        }
+        .fullscreen-header h2 { font-family: var(--font-family); font-size: 1.3rem; color: var(--btn); line-height: 1.3; margin: 0; text-align: center; }
+        .fullscreen-body { padding: 1rem 1.5rem; overflow-y: auto; flex: 1; font-size: var(--content-font-size); transition: font-size 0.2s; }
+        .fruit-section-title { font-family: var(--font-family); font-size: 1.4em; color: var(--btn); margin: 1.2rem 0 0.6rem; font-weight: 700; border-bottom: 2px dotted var(--border); padding-bottom: 0.4rem; }
+        .fruit-narrative { background: var(--highlight); padding: 1rem 1.2rem; border-radius: 16px; margin: 0.8rem 0; font-size: 0.95em; border-right: 4px solid var(--gold); }
+        .fruit-separator { border: none; border-top: 1px dashed var(--border); margin: 1.2rem 0; opacity: 0.5; }
+
+        .fullscreen-footer {
+            padding: 0.4rem 1rem; display: flex; gap: 6px; flex-wrap: wrap;
+            align-items: center; justify-content: center; border-top: 1px solid rgba(128,128,128,0.2);
+            background: rgba(0,0,0,0.02); flex-shrink: 0;
+        }
+        .fullscreen-footer .btn { padding: 4px 10px; font-size: 0.75rem; box-shadow: none; gap: 4px; }
+        .font-size-control { display: flex; align-items: center; gap: 6px; color: var(--text); font-size: 0.8rem; margin-right: auto; }
+        .font-size-control input[type=range] { width: 80px; }
+        .video-container { position: fixed; inset: 0; background: #000; z-index: 3000; display: flex; align-items: center; justify-content: center; }
+        .video-container video { max-width: 100%; max-height: 100%; }
+        .paste-modal-textarea, .export-modal-textarea {
+            width: 100%; min-height: 200px; padding: 15px; border-radius: 20px;
+            border: 2px solid var(--border); background: var(--bg); color: var(--text);
+            font-family: monospace; font-size: 14px; direction: ltr; resize: vertical;
+        }
+        .export-modal-textarea { background: var(--highlight); }
+
+        @media (max-width: 768px) {
+            .controls-bar { gap: 1rem; padding: 1rem 1.2rem; border-radius: 50px; }
+            .controls-group-label { font-size: 0.65rem; }
+            .btn { padding: 8px 14px; font-size: 0.8rem; gap: 5px; }
+            .btn i { font-size: 0.95rem; }
+            .controls-buttons { gap: 5px; }
+            .hero .logo-img { height: 100px; }
+        }
+    </style>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle"><i class="fas fa-moon"></i> <span>الوضع الليلي</span></button>
+
+<!-- رأس الصفحة بخلفية خضراء فاتحة ولوجو شفاف -->
+<div class="hero">
+    <img src="https://i.ibb.co/4nPxRrCh/1778928058841.png"
+         alt="لوجو بستان الحياة"
+         class="logo-img"
+         onerror="this.style.display='none'; this.parentElement.querySelector('.fallback-title').style.display='block';">
+    <h1 class="fallback-title">🌳 بستان الحياة 📖</h1>
+    <div class="blink-text">✨ اقطف ألذ الثمار الفكرية ✨</div>
+</div>
+
+<div class="carousel-wrapper">
+    <button class="carousel-control" id="scrollLeftBtn"><i class="fas fa-chevron-right"></i></button>
+    <div class="fruit-carousel-container" id="carouselContainer"><div class="fruit-carousel" id="fruitCarousel"></div></div>
+    <button class="carousel-control" id="scrollRightBtn"><i class="fas fa-chevron-left"></i></button>
+</div>
+
+<div class="controls-wrapper">
+    <div class="controls-bar">
+        <div class="controls-group">
+            <span class="controls-group-label">📖 التصفح</span>
+            <div class="controls-buttons">
+                <button class="btn btn-browse" id="takeFiveBtn"><i class="fas fa-calendar-day"></i> اقطف خمس ثمرات</button>
+                <button class="btn btn-review" id="reviewBtn"><i class="fas fa-book-open"></i> مراجعة</button>
+                <button class="btn btn-viewed" id="viewedListBtn"><i class="fas fa-check-double"></i> مقروءاتي</button>
+            </div>
+        </div>
+        <div class="controls-group">
+            <span class="controls-group-label">📋 نقل البيانات</span>
+            <div class="controls-buttons">
+                <button class="btn btn-export" id="exportBtn"><i class="fas fa-copy"></i> نسخ التصدير</button>
+                <button class="btn btn-import" id="importBtn"><i class="fas fa-paste"></i> استيراد النصوص</button>
+            </div>
+        </div>
+        <div class="controls-group">
+            <span class="controls-group-label">⚠️ إدارة</span>
+            <div class="controls-buttons">
+                <button class="btn btn-delete" id="deleteAllBtn"><i class="fas fa-trash-alt"></i> حذف الكل</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="archiveFullscreen" class="fullscreen-panel"><div id="archiveFullscreenContent"></div></div>
+<div id="fiveFruitsFullscreen" class="fullscreen-panel"><div id="fiveFruitsContent"></div></div>
+<div id="reviewFullscreen" class="fullscreen-panel"><div id="reviewContent"></div></div>
+<div id="viewedFullscreen" class="fullscreen-panel"><div id="viewedContent"></div></div>
+
+<footer>📦 النصوص في localStorage | 🎬 الفيديوهات في IndexedDB | 📋 استيراد JSON مرن</footer>
+
+<script>
+    // ========== نفس JavaScript بالكامل (بدون تغيير) ==========
+    (function() {
+        const DB_NAME = 'BustanVideoDB', DB_VERSION = 1;
+        let db;
+        function openDB() {
+            return new Promise((resolve, reject) => {
+                const req = indexedDB.open(DB_NAME, DB_VERSION);
+                req.onupgradeneeded = (e) => {
+                    if (!e.target.result.objectStoreNames.contains('videos'))
+                        e.target.result.createObjectStore('videos', { keyPath: 'id' });
+                };
+                req.onsuccess = (e) => { db = e.target.result; resolve(db); };
+                req.onerror = (e) => reject(e.target.error);
+            });
+        }
+        function saveVideoToDB(id, blob) {
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction('videos', 'readwrite'), store = tx.objectStore('videos');
+                store.put({ id, blob }); tx.oncomplete = () => resolve(); tx.onerror = (e) => reject(e.target.error);
+            });
+        }
+        function loadVideoFromDB(id) {
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction('videos', 'readonly'), store = tx.objectStore('videos');
+                const req = store.get(id);
+                req.onsuccess = (e) => resolve(e.target.result?.blob || null);
+                req.onerror = (e) => reject(e.target.error);
+            });
+        }
+        function deleteVideoFromDB(id) {
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction('videos', 'readwrite'), store = tx.objectStore('videos');
+                store.delete(id); tx.oncomplete = () => resolve(); tx.onerror = (e) => reject(e.target.error);
+            });
+        }
+
+        const SECTIONS = [
+            { id: "soul", name: "ثمرة الروح", icon: "fas fa-feather-alt", key: "bustan_soul", fruitClass: "fruit-soul" },
+            { id: "mind", name: "ثمرة العقل", icon: "fas fa-brain", key: "bustan_mind", fruitClass: "fruit-mind" },
+            { id: "body", name: "ثمرة الجسد", icon: "fas fa-heartbeat", key: "bustan_body", fruitClass: "fruit-body" },
+            { id: "wealth", name: "ثمرة المال", icon: "fas fa-coins", key: "bustan_wealth", fruitClass: "fruit-wealth" },
+            { id: "skills", name: "المهارات", icon: "fas fa-tools", key: "bustan_skills", fruitClass: "fruit-skills" }
+        ];
+
+        function load(key) { try { return JSON.parse(localStorage.getItem(key)) || []; } catch { return []; } }
+        function save(key, data) { localStorage.setItem(key, JSON.stringify(data)); }
+        function toast(msg, isErr = false) {
+            const el = document.createElement('div'); el.className = 'toast';
+            el.style.backgroundColor = isErr ? '#9b2e2e' : '#1f3b2c';
+            el.innerHTML = `<i class="fas ${isErr ? 'fa-exclamation-triangle' : 'fa-check-circle'}"></i> ${msg}`;
+            document.body.appendChild(el); setTimeout(() => el.remove(), 4000);
+        }
+        function escape(s) { if(!s) return ''; return s.replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[m])); }
+        function cleanStr(s) { return (s||'').trim().replace(/\s+/g, ' '); }
+
+        function formatFruitContent(rawContent) {
+            const lines = rawContent.split('\n').map(l => l.trim()).filter(l => l);
+            let html = ''; let inNarrative = false;
+            for (let i = 1; i < lines.length; i++) {
+                let line = lines[i];
+                if (line.startsWith('##')) { if (inNarrative) { html += '</div>'; inNarrative = false; } html += `<div class="fruit-section-title">${escape(line.replace(/^##\s*/, ''))}</div>`; }
+                else if (line.includes('المقدمة الجذابة') || line.includes('الدليل الشرعي')) { if (inNarrative) { html += '</div>'; inNarrative = false; } html += `<div class="fruit-section-title">${escape(line.replace(/[:\-–—]/g, '').trim())}</div>`; }
+                else if (line === '---' || line === '***') { if (inNarrative) { html += '</div>'; inNarrative = false; } html += '<hr class="fruit-separator">'; }
+                else { if (!inNarrative && line.match(/^(عندما|صعد|نادى|قال|فقام|فنزلت)/)) { html += '<div class="fruit-narrative">'; inNarrative = true; } html += `${escape(line)}<br>`; }
+            }
+            if (inNarrative) html += '</div>';
+            return html;
+        }
+
+        const carousel = document.getElementById('fruitCarousel'), container = document.getElementById('carouselContainer');
+        function renderCarousel() {
+            let html = '';
+            for (let i = 0; i < 6; i++) SECTIONS.forEach(sec => { const count = load(sec.key).length; html += `<div class="fruit-item" data-section-id="${sec.id}"><div class="fruit-icon ${sec.fruitClass}"><i class="${sec.icon}"></i><span class="fruit-name">${sec.name}</span></div><div class="fruit-count" id="carousel-count-${sec.id}">${count}</div></div>`; });
+            carousel.innerHTML = html;
+            document.querySelectorAll('.fruit-item').forEach(el => el.addEventListener('click', () => {
+                const sec = SECTIONS.find(s => s.id === el.dataset.sectionId);
+                if (sec) openArchiveFullscreen(sec);
+            }));
+        }
+        function updateCarouselCounts() { SECTIONS.forEach(sec => { document.querySelectorAll(`#carousel-count-${sec.id}`).forEach(el => el.textContent = load(sec.key).length); }); }
+
+        let autoScrollInterval, isUserInteracting = false;
+        function startAutoScroll() { clearInterval(autoScrollInterval); autoScrollInterval = setInterval(() => { if (!isUserInteracting && container) container.scrollLeft += (container.scrollLeft >= container.scrollWidth - container.clientWidth - 5 ? -container.scrollWidth/2 : 1.2); }, 25); }
+        container.addEventListener('mousedown', () => isUserInteracting = true);
+        container.addEventListener('mouseup', () => setTimeout(() => isUserInteracting = false, 100));
+        container.addEventListener('mouseleave', () => isUserInteracting = false);
+        container.addEventListener('touchstart', () => isUserInteracting = true, {passive: true});
+        container.addEventListener('touchend', () => setTimeout(() => isUserInteracting = false, 200));
+        document.getElementById('scrollLeftBtn').addEventListener('click', () => container.scrollBy({ left: -250, behavior: 'smooth' }));
+        document.getElementById('scrollRightBtn').addEventListener('click', () => container.scrollBy({ left: 250, behavior: 'smooth' }));
+
+        let currentSection = null;
+
+        const archiveFullscreen = document.getElementById('archiveFullscreen');
+        const archiveFullscreenContent = document.getElementById('archiveFullscreenContent');
+        function openArchiveFullscreen(section) {
+            currentSection = section;
+            const items = load(section.key);
+            archiveFullscreenContent.innerHTML = `<div class="panel-header"><h2><i class="${section.icon}"></i> ${section.name} (${items.length})</h2><button class="close-panel-btn" id="closeArchiveFullscreenBtn"><i class="fas fa-times-circle"></i></button></div>
+                <div style="display:flex; gap:10px; margin-bottom:20px;"><div style="flex:2; background:var(--bg); border-radius:60px; padding:5px 15px;"><input id="archiveSearchInput" placeholder="🔍 بحث..." style="border:none;background:transparent;padding:10px;width:100%;color:var(--text);"></div><button class="btn btn-browse" id="toggleAddFormBtn"><i class="fas fa-plus"></i> أضف</button></div>
+                <div id="addFormContainer" style="display:none; margin-bottom:20px;"><textarea id="rawTextInput" rows="3" placeholder="الصق النص..." style="width:100%; padding:15px; border-radius:20px;"></textarea><div style="margin-top:10px;"><input type="file" id="videoFileInput" accept="video/*" style="display:none;"><button class="btn btn-import" id="attachVideoBtn"><i class="fas fa-video"></i> إرفاق فيديو</button> <span id="videoFileName"></span></div><button class="btn btn-browse" id="submitAddBtn" style="margin-top:10px;">إضافة الثمرة</button></div>
+                <h4>الأرشيف</h4><div class="archive-list" id="archiveListContainer"></div>`;
+            archiveFullscreen.classList.add('active');
+            document.getElementById('closeArchiveFullscreenBtn').onclick = () => archiveFullscreen.classList.remove('active');
+            const archiveContainer = document.getElementById('archiveListContainer'), searchInput = document.getElementById('archiveSearchInput');
+            function renderArchive(filter = '') {
+                const filtered = items.filter(it => cleanStr(it.title).includes(cleanStr(filter)));
+                archiveContainer.innerHTML = '';
+                if (!filtered.length) archiveContainer.innerHTML = '<div style="padding:20px;">لا توجد نتائج</div>';
+                filtered.forEach((item, idx) => {
+                    const div = document.createElement('div'); div.className = 'archive-item';
+                    div.innerHTML = `<span class="item-badge">${idx+1}</span> <span style="flex:1;">${escape(item.title)}</span> <i class="fas fa-${item.videoId?'video':'file-alt'}"></i>`;
+                    div.onclick = () => { archiveFullscreen.classList.remove('active'); showFullItem(item); };
+                    archiveContainer.appendChild(div);
+                });
+            }
+            renderArchive(); searchInput.oninput = (e) => renderArchive(e.target.value);
+            document.getElementById('toggleAddFormBtn').onclick = () => document.getElementById('addFormContainer').style.display = document.getElementById('addFormContainer').style.display === 'none' ? 'block' : 'none';
+            let pendingVideoFile = null;
+            document.getElementById('attachVideoBtn').onclick = () => document.getElementById('videoFileInput').click();
+            document.getElementById('videoFileInput').onchange = (e) => { pendingVideoFile = e.target.files[0] || null; document.getElementById('videoFileName').textContent = pendingVideoFile?.name || ''; };
+            document.getElementById('submitAddBtn').onclick = async () => {
+                const text = document.getElementById('rawTextInput').value.trim(); if(!text) { toast('أدخل نصاً', true); return; }
+                const newItem = { id: Date.now()+Math.random(), title: text.split('\n')[0].substring(0,60), content: text, copyCount:0, viewed: false };
+                if (pendingVideoFile) {
+                    newItem.videoId = 'video_' + Date.now() + Math.random();
+                    await saveVideoToDB(newItem.videoId, pendingVideoFile);
+                }
+                const items = load(section.key); items.push(newItem); save(section.key, items);
+                updateCarouselCounts(); toast('✅ تمت الإضافة');
+                openArchiveFullscreen(section);
+            };
+        }
+
+        async function showFullItem(item) {
+            document.querySelector('.loading-overlay')?.remove();
+            const viewer = document.createElement('div'); viewer.className = 'loading-overlay'; viewer.style.background = 'rgba(0,0,0,0.6)';
+            viewer.innerHTML = `<div class="fullscreen-fruit">
+                <div class="fullscreen-header"><h2>${escape(item.title)}</h2></div>
+                <div class="fullscreen-body"><div id="formattedTextContainer">${formatFruitContent(item.content)}</div></div>
+                <div class="fullscreen-footer">
+                    <button class="btn ${item.viewed?'viewed':''}" id="viewedBtn"><i class="fas fa-${item.viewed?'check-circle':'eye'}"></i> تم مشاهدة</button>
+                    <button class="btn delete" id="deleteBtn"><i class="fas fa-trash"></i> حذف</button>
+                    <button class="btn btn-export" id="shareBtn"><i class="fas fa-share-alt"></i> مشاركة</button>
+                    <button class="btn btn-import" id="closeBtn"><i class="fas fa-times"></i> إغالق</button>
+                    <button class="btn video-btn" id="attachVideoBtnFull"><i class="fas fa-${item.videoId?'video':'plus-circle'}"></i> ${item.videoId?'تغيير الفيديو':'إرفاق فيديو'}</button>
+                    ${item.videoId ? '<button class="btn delete" id="removeVideoBtn"><i class="fas fa-trash"></i> حذف الفيديو</button>' : ''}
+                    ${item.videoId ? '<button class="btn btn-browse" id="watchVideoBtn"><i class="fas fa-play"></i> استمع للثمرة</button>' : ''}
+                    <div class="font-size-control"><span>🔤</span><input type="range" id="fontSizeSlider" min="14" max="32" value="18" step="1"><span id="fontSizeValue">18px</span></div>
+                </div></div>`;
+            document.body.appendChild(viewer);
+            const slider = viewer.querySelector('#fontSizeSlider');
+            slider.addEventListener('input', () => { viewer.querySelector('.fullscreen-body').style.setProperty('--content-font-size', slider.value + 'px'); viewer.querySelector('#fontSizeValue').textContent = slider.value + 'px'; });
+            viewer.querySelector('#viewedBtn').addEventListener('click', function() {
+                item.viewed = !item.viewed; if (item.viewed) item.viewedAt = new Date().toISOString(); else delete item.viewedAt;
+                const k = currentSection?.key; if (k) { const arr = load(k); const idx = arr.findIndex(i => i.id === item.id); if (idx !== -1) { arr[idx] = item; save(k, arr); } }
+                this.innerHTML = `<i class="fas fa-${item.viewed?'check-circle':'eye'}"></i> تم مشاهدة`; this.classList.toggle('viewed', item.viewed);
+            });
+            viewer.querySelector('#shareBtn').onclick = () => navigator.clipboard?.writeText(`${item.title}\n\n${item.content}`).then(() => toast('📋 تم النسخ'));
+            viewer.querySelector('#deleteBtn').onclick = async () => {
+                if (prompt('الرقم السري 333777') !== '333777') { toast('❌ خطأ', true); return; }
+                if (item.videoId) await deleteVideoFromDB(item.videoId);
+                const k = currentSection?.key; if (k) { save(k, load(k).filter(i => i.id !== item.id)); viewer.remove(); updateCarouselCounts(); }
+            };
+            viewer.querySelector('#closeBtn').onclick = () => viewer.remove();
+            viewer.querySelector('#removeVideoBtn')?.addEventListener('click', async () => { if (item.videoId) { await deleteVideoFromDB(item.videoId); delete item.videoId; } const k = currentSection?.key; if (k) { const arr = load(k); const idx = arr.findIndex(i => i.id === item.id); if (idx !== -1) { arr[idx] = item; save(k, arr); } } viewer.remove(); toast('🗑️ تم حذف الفيديو'); showFullItem(item); });
+            viewer.querySelector('#attachVideoBtnFull').addEventListener('click', () => { const inp = document.createElement('input'); inp.type='file'; inp.accept='video/*'; inp.style.display='none'; inp.onchange=async(e)=>{ const f=e.target.files[0]; if(!f)return; if(item.videoId)await deleteVideoFromDB(item.videoId); item.videoId='video_'+Date.now()+Math.random(); await saveVideoToDB(item.videoId, f); const k=currentSection?.key; if(k){ const arr=load(k); const idx=arr.findIndex(i=>i.id===item.id); if(idx!==-1){ arr[idx]=item; save(k,arr); } } viewer.remove(); toast('✅ تم تحديث الفيديو'); showFullItem(item); }; document.body.appendChild(inp); inp.click(); setTimeout(()=>inp.remove(),1000); });
+            viewer.querySelector('#watchVideoBtn')?.addEventListener('click', async () => { const blob = await loadVideoFromDB(item.videoId); if(!blob) { toast('فشل تحميل الفيديو', true); return; } const url = URL.createObjectURL(blob); const vc = document.createElement('div'); vc.className='video-container'; vc.innerHTML=`<video src="${url}" controls autoplay style="max-width:100%;max-height:100%;"></video>`; vc.addEventListener('click', (e) => { if(e.target===vc) vc.remove(); }); document.body.appendChild(vc); });
+        }
+
+        function getAllItems() { let all = []; SECTIONS.forEach(s => load(s.key).forEach(i => all.push({...i, sectionName:s.name, sectionKey:s.key}))); return all; }
+
+        function showFiveFullscreen() {
+            const panel = document.getElementById('fiveFruitsFullscreen');
+            const content = document.getElementById('fiveFruitsContent');
+            const latestFromEach = SECTIONS.map(s => { const items = load(s.key); if (!items.length) return null; const latest = items.reduce((a, b) => (a.id > b.id ? a : b)); return { ...latest, sectionName: s.name, sectionKey: s.key }; }).filter(item => item !== null);
+            content.innerHTML = `<div class="panel-header"><h2>🍎 اقطف خمس ثمرات</h2><button class="close-panel-btn" id="closeFiveFullscreenBtn"><i class="fas fa-times-circle"></i></button></div><div class="daily-list">${latestFromEach.length ? latestFromEach.map(f => `<div class="daily-item" onclick="window.showItemFromData('${f.sectionKey}', ${f.id}); document.getElementById('fiveFruitsFullscreen').classList.remove('active');"><strong>${escape(f.title)}</strong> (${f.sectionName})</div>`).join('') : '<p>🌱 لا توجد ثمرات بعد.</p>'}</div>`;
+            panel.classList.add('active');
+            document.getElementById('closeFiveFullscreenBtn').onclick = () => panel.classList.remove('active');
+        }
+
+        function showReviewFullscreen() {
+            const panel = document.getElementById('reviewFullscreen');
+            const content = document.getElementById('reviewContent');
+            const viewedItems = getAllItems().filter(item => item.viewed && item.viewedAt).sort((a, b) => (a.viewedAt || '').localeCompare(b.viewedAt || ''));
+            const oldest = viewedItems.slice(0, 5);
+            content.innerHTML = `<div class="panel-header"><h2>📖 مراجعة الثمرات</h2><button class="close-panel-btn" id="closeReviewFullscreenBtn"><i class="fas fa-times-circle"></i></button></div><div class="daily-list">${oldest.length ? oldest.map(f => `<div class="daily-item" onclick="window.showItemFromData('${f.sectionKey}', ${f.id}); document.getElementById('reviewFullscreen').classList.remove('active');"><strong>${escape(f.title)}</strong> (${f.sectionName})</div>`).join('') : '<p>👀 لم تشاهد أي ثمرة بعد.</p>'}</div>`;
+            panel.classList.add('active');
+            document.getElementById('closeReviewFullscreenBtn').onclick = () => panel.classList.remove('active');
+        }
+
+        function showViewedFullscreen() {
+            const panel = document.getElementById('viewedFullscreen');
+            const content = document.getElementById('viewedContent');
+            const all = getAllItems().filter(item => item.viewed).sort((a,b) => (b.viewedAt || '').localeCompare(a.viewedAt || ''));
+            content.innerHTML = `<div class="panel-header"><h2>📚 الثمار التي تمت مشاهدتها</h2><button class="close-panel-btn" id="closeViewedFullscreenBtn"><i class="fas fa-times-circle"></i></button></div><div class="daily-list">${all.length ? all.map(f => `<div class="daily-item" onclick="window.showItemFromData('${f.sectionKey}', ${f.id}); document.getElementById('viewedFullscreen').classList.remove('active');"><strong>${escape(f.title)}</strong> (${f.sectionName})</div>`).join('') : '<p>👀 لم تشاهد أي ثمرة بعد.</p>'}</div>`;
+            panel.classList.add('active');
+            document.getElementById('closeViewedFullscreenBtn').onclick = () => panel.classList.remove('active');
+        }
+
+        window.showItemFromData = (key, id) => {
+            const item = load(key).find(i => i.id === id);
+            if (item) { currentSection = SECTIONS.find(s => s.key === key); showFullItem(item); }
+        };
+
+        document.getElementById('takeFiveBtn').onclick = showFiveFullscreen;
+        document.getElementById('reviewBtn').onclick = showReviewFullscreen;
+        document.getElementById('viewedListBtn').onclick = showViewedFullscreen;
+
+        document.getElementById('exportBtn').onclick = () => {
+            const allText = {};
+            SECTIONS.forEach(s => { allText[s.key] = load(s.key); });
+            const exportData = { texts: allText, version: "2.0" };
+            const jsonStr = JSON.stringify(exportData, null, 2);
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <h2 style="margin-bottom:15px;">📤 تصدير النصوص</h2>
+                    <p style="margin-bottom:10px; opacity:0.8;">انسخ المحتوى أدناه (Ctrl+C) واحفظه في ملف:</p>
+                    <textarea class="export-modal-textarea" id="exportTextarea" readonly rows="10">${escape(jsonStr)}</textarea>
+                    <div style="display:flex; gap:10px; margin-top:15px; justify-content:flex-end;">
+                        <button class="btn btn-import" id="closeExportBtn">إغلاق</button>
+                    </div>
+                </div>`;
+            document.body.appendChild(modal);
+            document.getElementById('closeExportBtn').onclick = () => modal.remove();
+            const textarea = document.getElementById('exportTextarea');
+            textarea.focus();
+            textarea.select();
+        };
+
+        document.getElementById('importBtn').onclick = () => {
+            document.querySelector('.modal-overlay')?.remove();
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <h2 style="margin-bottom:15px;">📥 استيراد النصوص</h2>
+                    <p style="margin-bottom:10px; opacity:0.8;">ألصق محتوى JSON في المربع أدناه ثم اضغط "استيراد":</p>
+                    <textarea class="paste-modal-textarea" id="pasteTextarea" placeholder="الصق JSON هنا..."></textarea>
+                    <div style="display:flex; gap:10px; margin-top:15px; justify-content:flex-end;">
+                        <button class="btn btn-import" id="cancelPasteBtn">إلغاء</button>
+                        <button class="btn btn-browse" id="confirmPasteBtn"><i class="fas fa-check"></i> استيراد</button>
+                    </div>
+                </div>`;
+            document.body.appendChild(modal);
+            document.getElementById('cancelPasteBtn').onclick = () => modal.remove();
+            document.getElementById('confirmPasteBtn').onclick = () => {
+                const text = document.getElementById('pasteTextarea').value.trim();
+                if (!text) { toast('⚠️ ألصق JSON أولاً', true); return; }
+                modal.remove();
+                processImportJSON(text);
+            };
+            setTimeout(() => document.getElementById('pasteTextarea')?.focus(), 200);
+        };
+
+        function processImportJSON(jsonStr) {
+            const loadingEl = document.createElement('div');
+            loadingEl.className = 'loading-overlay';
+            loadingEl.innerHTML = '<div style="text-align:center;"><i class="fas fa-spinner fa-spin"></i><br>⏳ استيراد النصوص...</div>';
+            document.body.appendChild(loadingEl);
+            try {
+                let data;
+                try { data = JSON.parse(jsonStr); } catch (parseErr) {
+                    loadingEl.remove();
+                    toast('❌ محتوى JSON غير صالح.', true);
+                    return;
+                }
+                let textsData = null;
+                if (data.texts && typeof data.texts === 'object') {
+                    textsData = data.texts;
+                } else if (typeof data === 'object' && Object.keys(data).length > 0) {
+                    const sectionKeys = SECTIONS.map(s => s.key);
+                    if (Object.keys(data).some(k => sectionKeys.includes(k))) {
+                        textsData = data;
+                    }
+                }
+                if (!textsData) {
+                    loadingEl.remove();
+                    toast('❌ الملف لا يحتوي على نصوص صالحة.', true);
+                    return;
+                }
+                let added = 0, skipped = 0;
+                for (const [key, items] of Object.entries(textsData)) {
+                    if (!Array.isArray(items)) continue;
+                    if (!SECTIONS.some(s => s.key === key)) continue;
+                    const current = load(key);
+                    const existingIds = new Set(current.map(i => i.id));
+                    const newItems = items.filter(i => !existingIds.has(i.id));
+                    skipped += items.length - newItems.length;
+                    if (newItems.length) {
+                        save(key, current.concat(newItems));
+                        added += newItems.length;
+                    }
+                }
+                updateCarouselCounts();
+                loadingEl.remove();
+                let msg = `✅ تم استيراد ${added} نصاً`;
+                if (skipped > 0) msg += ` (تجاهل ${skipped} مكرراً)`;
+                toast(msg);
+            } catch (err) {
+                loadingEl.remove();
+                console.error(err);
+                toast('❌ خطأ أثناء المعالجة.', true);
+            }
+        }
+
+        document.getElementById('deleteAllBtn').onclick = async () => {
+            if (prompt('الرقم السري 333777') !== '333777') { toast('❌ خطأ', true); return; }
+            for (const sec of SECTIONS) {
+                for (const item of load(sec.key)) if (item.videoId) await deleteVideoFromDB(item.videoId);
+                save(sec.key, []);
+            }
+            updateCarouselCounts(); toast('🗑️ تم حذف الكل');
+        };
+
+        const themeBtn = document.getElementById('themeToggle');
+        function setTheme(d) { document.body.classList.toggle('dark', d); themeBtn.innerHTML = d ? '<i class="fas fa-sun"></i> الوضع النهاري' : '<i class="fas fa-moon"></i> الوضع الليلي'; localStorage.setItem('theme', d ? 'dark' : 'light'); }
+        setTheme(localStorage.getItem('theme') === 'dark'); themeBtn.onclick = () => setTheme(!document.body.classList.contains('dark'));
+
+        openDB().then(() => {
+            renderCarousel(); updateCarouselCounts();
+            setTimeout(() => { if (carousel) container.scrollLeft = carousel.scrollWidth / 2 - container.clientWidth / 2; }, 50);
+            startAutoScroll();
+        });
+    })();
+</script>
+</body>
+</html>
